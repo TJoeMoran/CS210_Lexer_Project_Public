@@ -8,7 +8,18 @@ const char* const KEYWORDS[] = {"accessor", "and", "array", "begin", "bool", "ca
                                 "integer", "interface","is", "loop", "module", "mutator", "natural", 
                                 "null", "of", "or", "other", "out", "positive", "procedure", "range", 
                                 "return", "struct", "subtype", "then", "type", "when", "while"};
-const char* const OPERATORS[] = {":=", "..", "<<", ">>", "<>", "<=", ">=", "**", "!=", "=>"};
+const char* const DOUBLE_OPS[] = {":=", "..", "<<", ">>", "<>", "<=", ">=", "**", "!=", "=>"};
+
+int peek(FILE* inputFile)
+{
+    int c = fgetc(inputFile);
+    ungetc(c, inputFile);
+    if(c != EOF)
+    {
+        ungetc(c, inputFile);
+    }
+    return c;
+}
 
 int checkSpace(FILE* inputFile)
 {
@@ -25,65 +36,44 @@ int checkSpace(FILE* inputFile)
     }
 }
 
-int startComment(FILE* inputFile, FILE* outputFile)
+int startComment(FILE* inputFile, char c)
 {
-    //read next character
-    char next = fgetc(inputFile);
-    if(next == '*')  //comment start
-    {
-        fprintf(outputFile, "%c", next);
+    if(c == '/' && peek(inputFile) == '*')
         return 1;
-    }
-    else  //no comment start
-    {
-        ungetc(next, inputFile); //return character to be read again
-        return 0;
-    }
+    return 0;
 }
 
-int endComment(FILE* inputFile, FILE* outputFile)
+int endComment(FILE* inputFile, char c)
 {
-    //read next character
-    char next = fgetc(inputFile);
-    if(next == '/')  //comment end
-    {
-        fprintf(outputFile, "%c", next);
-        return 0;
-    }
-    else  //no comment end
-    {
-        ungetc(next, inputFile); //return character to be read again
+    if(c == '*' && peek(inputFile) == '/')
         return 1;
-    }
+    return 0;
 }
 
-int endNum(FILE* inputFile, FILE* outputFile)
+int endNum(FILE* inputFile)
 {
-    //ADD CHECK FOR '.' AND '#'
-    static int isDec = 0; //check for decimal character
-    //read next character
-    char next = fgetc(inputFile);
-    if((next >= '0' && next <= '9') || next == '#' || ((next == '.') && (!isDec))) //num literal continues
+    static int isDec = 0;
+    char next = peek(inputFile);
+    if(isdigit(next) || next == '#' || ((next == '.') && (!isDec))) //num literal continues
     {
         if(next == '.')
         {
             isDec = 1;
         }
-        ungetc(next, inputFile); //return character to be read again
         return 1;
     }
     else  //num literal end
     {
-        ungetc(next, inputFile); //return character to be read again
         isDec = 0; //reset decimal flag
         return 0;
     }
 }
 
-int endString(const char c)
+int endString(char c)
 {
-    if(c == '\"') return 0;
-    else return 1;
+    if(c == '\"') 
+        return 1;
+    return 0;
 }
 
 int isKeyword(const char* token)
@@ -100,40 +90,39 @@ int isKeyword(const char* token)
 
 int endToken(FILE* inputFile)
 {
-    char next = fgetc(inputFile);
-    if(isalnum(next) || (next == '_'))
-    {
-        ungetc(next, inputFile);
-        return 0;
-    }
-    else
-    {
-        ungetc(next, inputFile);
+    if(!(isalnum(peek(inputFile)) || peek(inputFile) == '_'))
         return 1;
-    }
+    return 0;
 }
 
-int isOperator(FILE* inputFile, const char c, int* isMulti)
+int endCharLit(char c)
 {
-    //search list of possible starting characters
-    if(strchr(".<>()+-*/|&;,:[]=!", c) == NULL){
-        return 0;
-    }
-    else{
-        char str[3]; //string for comparison
-        char next = fgetc(inputFile);
-        str[0] = c;
-        str[1] = next;
-        str[2] = '\0';
+    if(c == '\'') 
+        return 1;
+    return 0;
+}
 
-        //check for multichar operators
-        for(int i = 0; i < NUM_OPERATORS; i++){
-            if(!(strcmp(str, OPERATORS[i]))){
-                *isMulti = 1;
-                break;
-            }
+int startOperator(FILE* inputFile, char c)
+{
+    if(strchr(".<>()+-*/|&;,:[]=!", c))
+        return 1;
+    return 0;
+}
+
+int endOperator(FILE* inputFile, char c)
+{
+    char str[3];
+    char next = peek(inputFile);
+    str[0] = c;
+    str[1] = next;
+    str[2] = '\0';
+
+    for(int i = 0; i < NUM_OPERATORS; i++)
+    {
+        if(!(strcmp(str, DOUBLE_OPS[i])))
+        {
+            return 0;
         }
-        ungetc(next, inputFile);
     }
     return 1;
 }

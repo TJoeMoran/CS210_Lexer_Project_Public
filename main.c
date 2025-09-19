@@ -12,7 +12,12 @@ int main()
 {
     FILE *fp;
     char c;
-    int isComment = 0, isNumLit = 0, isString = 0, isCharLit = 0, isToken = 0, isMultiOp = 0;
+    int isComment = 0, isString = 0, isToken = 0, isCharLit = 0,
+        isNumLit = 0, isOperator = 0, isUNK = 0;
+    int printCom = 0, printStr = 0, printKW = 0, printChar = 0, 
+        printNum = 0, printOp = 0, printID = 0, printUNK = 0;
+    static int pos = 0;
+    char token[MAX_TOK_LEN + 1];
 
     //open file
     fp = fopen("files/date.cci","r");
@@ -27,54 +32,107 @@ int main()
 
     while((c = fgetc(fp)) != EOF)
     {
-        //isPrint = 0;
-        //ignore spaces and newlines (standardize output)
-        // if(!isComment && (c == ' '))
-        // {
-        //     int isSpace;
-        //     if(!(isSpace = checkSpace(fp)))
-        //     {
-        //         fprintf(fout, "\n"); //make new line for next token
-        //     }
-        //     continue;
-        // }
-        // if(((!isComment) && (!isString)) && ((c == '\n') || (c == ' ')))  //skip newlines
-        // {
-        //     continue;
-        // }
-
-        // //print character
-        // if(isComment || isString || (!isspace(c)))
-        // {
-        //     fprintf(fout, "%c", c);
-        //     fflush(fout); //for testing
-        // }
-
-        //parse comments
-        if(isComment) //check for comment end
+        //********LEXEME START DETECTION********/
+        if(isComment || isString || isToken || isCharLit || isNumLit || isOperator || isspace(c))
         {
-            isComment = endComment(fp, fout);
-            if(!isComment)
+            //skip to next step
+        }
+        else if(startComment(fp, c))
+        {
+            isComment = 1;
+        }
+        else if(c == '\"')
+        {
+            isString = 1;
+        }
+        else if(c == '\'')
+        {
+            isCharLit = 1;
+        }
+        else if(isdigit(c))
+        {
+            isString = 1;
+        }
+        else if(isalnum(c))
+        {
+            isToken = 1;
+        }
+        else if(startOperator(fp, c))
+        {
+            isOperator = 1;
+        }
+        else
+        {
+            isUNK = 1;
+        }
+
+        //********LEXEME END DETECTION********************
+        if(isComment)
+        {
+            if((printCom = endComment(fp, c)))
             {
-                fprintf(fout, "%c %s\n", c, LABELS[0]); //print character with label
-                //isPrint = 1;
+                fprintf(fout, "%c", c); //print '*'
+                isComment = 0;
             }
-            else
+        }
+        else if(isString)
+        {
+            if((printStr = endString(c)))
             {
-                fprintf(fout, "%c", c); //print character
+                isString = 0;
             }
+        }
+        else if(isToken) //keyword & identifier
+        {
+            token[pos++] = c;
+            if(endToken(fp))
+            {
+                token[pos] = '\0';
+                pos = 0;
+                isToken = 0;
+                if(isKeyword(token)) 
+                    printKW = 1;
+                printID = 1;
+            }
+        }
+        else if(isCharLit)
+        {
+            if((printChar = endCharLit(c)))
+            {
+                isCharLit = 0;
+            }
+        }
+        else if(isNumLit)
+        {
+            if((printNum = endNum(fp)))
+            {
+                isNumLit = 0;
+            }
+        }
+        else if(isOperator)
+        {
+            if((printOp = endOperator(fp, c)))
+            {
+                isOperator = 0;
+            }
+        }
+        else if(isspace(c))
+        {
             continue;
         }
-        else if(c == '/') //check for comment start
+        else
         {
-            isComment = startComment(fp, fout);
-            if(!isComment)
-            {
-                fprintf(fout, "%c %s\n", c, LABELS[5]); //slash operator
-                //isPrint = 1;
-                continue;
-            }
+            printUNK = 1;
         }
+
+        //*********LABEL PRINT SECTION********/
+
+
+
+
+
+
+
 
         //parse numeric literals
         if(c >= '0' && c <= '9') //check for num literal start
@@ -83,7 +141,7 @@ int main()
         }
         if(isNumLit) //check for num literal end
         {
-            isNumLit = endNum(fp, fout);
+            isNumLit = endNum(fp);
             if(!isNumLit)
             {
                 fprintf(fout, "%s\n", LABELS[4]); //print with label
@@ -120,7 +178,7 @@ int main()
         //print character
         if(!(isComment && isString && isNumLit && isspace(c)))
         {
-            if(isOperator(fp, c, &isMultiOp)) {fprintf(fout, "\n");}
+            if(startOperator(fp, c)) {fprintf(fout, "\n");}
             fprintf(fout, "%c", c);
             fflush(fout); //for testing
         }
@@ -143,8 +201,8 @@ int main()
         }
 
         //parse keywords/identifiers
-        char token[MAX_TOK_LEN + 1];
-        static int pos = 0;
+        //char token[MAX_TOK_LEN + 1];
+        //static int pos = 0;
         if((isalpha(c)) && (!isToken)) //start of token
         {
             isToken = 1;
@@ -180,17 +238,17 @@ int main()
 
 
         //parse operators
-        if(isOperator(fp, c, &isMultiOp))
-        {
-            if(isMultiOp) //print extra character
-            {
-                c = fgetc(fp);
-                fprintf(fout, "%c", c);
-                isMultiOp = 0;
-            }
-            fprintf(fout, "%s\n", LABELS[5]); //print label
-            //isPrint = 1;
-        }
+        // if(isOperator(fp, c, &isMultiOp))
+        // {
+        //     if(isMultiOp) //print extra character
+        //     {
+        //         c = fgetc(fp);
+        //         fprintf(fout, "%c", c);
+        //         isMultiOp = 0;
+        //     }
+        //     fprintf(fout, "%s\n", LABELS[5]); //print label
+        //     //isPrint = 1;
+        // }
 
         //print character
         // if(!isPrint && (isComment || isString || (!isspace(c)))){

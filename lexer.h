@@ -5,13 +5,16 @@
 #include <ctype.h>
 #include <string.h>
 
+int peek(FILE* inputFile);
 int checkSpace(FILE* inputFile);
-int startComment(FILE* inputFile, FILE* outputFile);
-int endComment(FILE* inputFile, FILE* outputFile);
-int endNum(FILE* inputFile, FILE* outputFile);
-int endString(const char c);
+int startComment(FILE* inputFile, char c);
+int endComment(FILE* inputFile, char c);
+int endNum(FILE* inputFile);
+int endString(char c);
+int endCharLit(char c);
 int isKeyword(const char* token);
 int endToken(FILE* inputFile);
-int isOperator(FILE* inputFile, const char c, int* isMulti);
+int startOperator(FILE* inputFile, char c);
+int endOperator(FILE* inputFile, char c);
 
 #endif
