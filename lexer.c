@@ -13,7 +13,7 @@ const char* const DOUBLE_OPS[] = {":=", "..", "<<", ">>", "<>", "<=", ">=", "**"
 int peek(FILE* inputFile)
 {
     int c = fgetc(inputFile);
-    ungetc(c, inputFile);
+    //ungetc(c, inputFile);
     if(c != EOF)
     {
         ungetc(c, inputFile);
@@ -60,18 +60,19 @@ int endNum(FILE* inputFile)
         {
             isDec = 1;
         }
-        return 1;
+        return 0;
     }
     else  //num literal end
     {
         isDec = 0; //reset decimal flag
-        return 0;
+        return 1;
     }
 }
 
-int endString(char c)
+int endString(FILE* inputFile)
 {
-    if(c == '\"') 
+    char next = peek(inputFile);
+    if(next == '\"') 
         return 1;
     return 0;
 }

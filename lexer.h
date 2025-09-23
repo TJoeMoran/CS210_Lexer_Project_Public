@@ -10,7 +10,7 @@ int checkSpace(FILE* inputFile);
 int startComment(FILE* inputFile, char c);
 int endComment(FILE* inputFile, char c);
 int endNum(FILE* inputFile);
-int endString(char c);
+int endString(FILE* inputFile);
 int endCharLit(char c);
 int isKeyword(const char* token);
 int endToken(FILE* inputFile);
