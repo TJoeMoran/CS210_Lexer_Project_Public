@@ -1,3 +1,10 @@
+/**
+ * @file lexer.c
+ * @author Joseph Moran
+ * @brief Function implementation file
+ * @version 0.1
+ * @date 2025-09-03
+ */
 #include "lexer.h"
 #define NUM_KEYWORDS 37
 #define NUM_OPERATORS 10
@@ -10,6 +17,12 @@ const char* const KEYWORDS[] = {"accessor", "and", "array", "begin", "bool", "ca
                                 "return", "struct", "subtype", "then", "type", "when", "while"};
 const char* const DOUBLE_OPS[] = {":=", "..", "<<", ">>", "<>", "<=", ">=", "**", "!=", "=>"};
 
+/**
+ * @brief Helper function to peek next character
+ * 
+ * @param inputFile  file for reading
+ * @return int  peeked character
+ */
 int peek(FILE* inputFile)
 {
     int c = fgetc(inputFile);
@@ -21,21 +34,13 @@ int peek(FILE* inputFile)
     return c;
 }
 
-int checkSpace(FILE* inputFile)
-{
-    //peek at next character
-    char next = fgetc(inputFile);
-    ungetc(next, inputFile);
-    if(next == ' ')  //additional space
-    {
-        return 1;
-    }
-    else  //no additional space
-    {
-        return 0;
-    }
-}
-
+/**
+ * @brief checks for comment start
+ * 
+ * @param inputFile file for reading
+ * @param c  character read from file
+ * @return int  1 for true, 0 for false
+ */
 int startComment(FILE* inputFile, char c)
 {
     if(c == '/' && peek(inputFile) == '*')
@@ -43,6 +48,13 @@ int startComment(FILE* inputFile, char c)
     return 0;
 }
 
+/**
+ * @brief checks for comment end
+ * 
+ * @param inputFile file for reading
+ * @param c  character read from file
+ * @return int  1 for true, 0 for false
+ */
 int endComment(FILE* inputFile, char c)
 {
     if(c == '*' && peek(inputFile) == '/')
@@ -50,6 +62,12 @@ int endComment(FILE* inputFile, char c)
     return 0;
 }
 
+/**
+ * @brief check for end of numeric literal
+ * 
+ * @param inputFile file for reading
+ * @return int  1 for true, 0 for false
+ */
 int endNum(FILE* inputFile)
 {
     static int isDec = 0;
@@ -94,6 +112,12 @@ int endNum(FILE* inputFile)
     }
 }
 
+/**
+ * @brief check for end of string
+ * 
+ * @param inputFile file for reading
+ * @return int  1 for true, 0 for false
+ */
 int endString(FILE* inputFile)
 {
     char next = peek(inputFile);
@@ -104,6 +128,12 @@ int endString(FILE* inputFile)
     return 0;
 }
 
+/**
+ * @brief compares a token against an array of keywords
+ * 
+ * @param token token to be compared
+ * @return int  1 for true, 0 for false
+ */
 int isKeyword(const char* token)
 {
     for(int i = 0; i < NUM_KEYWORDS; i++)
@@ -116,6 +146,12 @@ int isKeyword(const char* token)
     return 0;
 }
 
+/**
+ * @brief checks for end of token (identifier or keyword)
+ * 
+ * @param inputFile file for reading
+ * @return int  1 for true, 0 for false
+ */
 int endToken(FILE* inputFile)
 {
     if(!(isalnum(peek(inputFile)) || peek(inputFile) == '_'))
@@ -123,6 +159,12 @@ int endToken(FILE* inputFile)
     return 0;
 }
 
+/**
+ * @brief check for end of character literal
+ * 
+ * @param inputFile  file for reading
+ * @return int  1 for true, 0 for false
+ */
 int endCharLit(FILE* inputFile)
 {
     char next = peek(inputFile);
@@ -133,6 +175,13 @@ int endCharLit(FILE* inputFile)
     return 0;
 }
 
+/**
+ * @brief checks for start of operator
+ * 
+ * @param inputFile file for reading
+ * @param c  character read from file
+ * @return int  1 for true, 0 for false
+ */
 int startOperator(FILE* inputFile, char c)
 {
     if(strchr(".<>()+-*/|&;,:[]=!", c))
@@ -140,6 +189,13 @@ int startOperator(FILE* inputFile, char c)
     return 0;
 }
 
+/**
+ * @brief checks for end of operator
+ * 
+ * @param inputFile file for reading
+ * @param c  character read from file
+ * @return int  1 for true, 0 for false
+ */
 int endOperator(FILE* inputFile, char c)
 {
     char str[3];

@@ -1,3 +1,10 @@
+/**
+ * @file lexer.h
+ * @author Joseph Moran
+ * @brief Function definition file
+ * @version 0.1
+ * @date 2025-09-03
+ */
 #ifndef LEXER_H
 #define LEXER_H
 #include <stdio.h>
@@ -6,7 +13,6 @@
 #include <string.h>
 
 int peek(FILE* inputFile);
-int checkSpace(FILE* inputFile);
 int startComment(FILE* inputFile, char c);
 int endComment(FILE* inputFile, char c);
 int endNum(FILE* inputFile);

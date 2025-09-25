@@ -1,3 +1,10 @@
+/**
+ * @file main.c
+ * @author Joseph Moran
+ * @brief This is a lexical analyzer program for the imaginary CCX language. 
+ * @version 0.1
+ * @date 2025-09-03
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <ctype.h>
@@ -11,6 +18,7 @@ const char* const LABELS[8] = {" (comment)", " (string)", " (keyword)", " (chara
 
 int main(int argc, char*argv[])
 {
+    //variables
     FILE *fp;
     int c;
     int isComment = 0, isString = 0, isToken = 0, isCharLit = 0,
@@ -30,8 +38,9 @@ int main(int argc, char*argv[])
 
     //open output file
     char* outputFile = strcat(argv[1], ".lexer");
-    FILE* fout = fopen(outputFile, "w"); //output file
+    FILE* fout = fopen(outputFile, "w");
 
+    //main loop
     while((c = fgetc(fp)) != EOF)
     {
         //********LEXEME START DETECTION********/
@@ -137,16 +146,6 @@ int main(int argc, char*argv[])
 
         //*********LABEL PRINT SECTION********//
         fprintf(fout, "%c", c);
-fflush(fout);  //FOR TESTING
-        //if one of the print indicators is set, print character
-        //print character unless whtespace (already dealt with in 2nd section)
-        // if(printCom || printStr || printKW || printID || printChar || printNum || printOp || printUNK)
-        // {
-
-        // }
-        // {" (comment)", " (string)", " (keyword)", " (character literal)",
-                               //" (numeric literal)", " (operator)", " (identifier)", " (UNK)"};
-
         if(printCom)
         {
             fprintf(fout, "%s\n", LABELS[0]);
@@ -189,132 +188,6 @@ fflush(fout);  //FOR TESTING
         }
         else
         {}
-
-
-//***************************************************************************************8
-        //parse numeric literals
-        // if(c >= '0' && c <= '9') //check for num literal start
-        // {
-        //     isNumLit = 1;
-        // }
-        // if(isNumLit) //check for num literal end
-        // {
-        //     isNumLit = endNum(fp);
-        //     if(!isNumLit)
-        //     {
-        //         fprintf(fout, "%s\n", LABELS[4]); //print with label
-        //         //isPrint = 1;
-        //     }
-        //     else
-        //     {
-        //         fprintf(fout, "%c", c); //print character
-        //     }
-        //     continue;
-        // }
-
-        // //parse strings
-        // if(isString) //check for string end
-        // {
-        //     isString = endString(c);
-        //     if(!isString)
-        //     {
-        //         fprintf(fout, "%s\n", LABELS[1]); //print with label
-        //         //isPrint = 1;
-        //     }
-        //     else
-        //     {
-        //         fprintf(fout, "%c", c); //print character
-        //     }
-        //     continue;
-        // }
-        // if(c == '\"') //check for string start
-        // {
-        //     isString = 1;
-        //     continue;
-        // }
-
-        // //print character
-        // if(!(isComment && isString && isNumLit && isspace(c)))
-        // {
-        //     if(startOperator(fp, c)) {fprintf(fout, "\n");}
-        //     fprintf(fout, "%c", c);
-        //     fflush(fout); //for testing
-        // }
-        
-        // //parse char literals
-        // if(isCharLit)
-        // {
-        //     if(c == '\'')
-        //     {
-        //         isCharLit = 0;
-        //         fprintf(fout, "%s\n", LABELS[3]); //print label
-        //         //isPrint = 1;
-        //     }
-        //     continue;
-        // }
-        // if(c == '\'')
-        // {
-        //     isCharLit = 1;
-        //     continue;
-        // }
-
-        // //parse keywords/identifiers
-        // //char token[MAX_TOK_LEN + 1];
-        // //static int pos = 0;
-        // if((isalpha(c)) && (!isToken)) //start of token
-        // {
-        //     isToken = 1;
-        //     token[pos++] = c;
-        //     continue;
-        // }
-        // else if(isToken && (!endToken(fp)))
-        // {
-        //     token[pos++] = c;
-        //     continue;
-        // }
-        // else if(isToken)
-        // {
-        //     isToken = 0; //reset token flag
-        //     token[pos++] = c;
-        //     token[pos] = '\0'; //add null terminator
-        //     if(isKeyword(token)) //keyword
-        //     {
-        //         fprintf(fout, "%s\n", LABELS[2]); //print label
-        //         //isPrint = 1;
-        //     }
-        //     else //identifier
-        //     {
-        //         fprintf(fout, "%s\n", LABELS[6]); //print label
-        //         //isPrint = 1;
-        //     }
-        //     pos = 0;
-        // }
-        // else
-        // {
-        //     continue;
-        // }
-
-
-        //parse operators
-        // if(isOperator(fp, c, &isMultiOp))
-        // {
-        //     if(isMultiOp) //print extra character
-        //     {
-        //         c = fgetc(fp);
-        //         fprintf(fout, "%c", c);
-        //         isMultiOp = 0;
-        //     }
-        //     fprintf(fout, "%s\n", LABELS[5]); //print label
-        //     //isPrint = 1;
-        // }
-
-        //print character
-        // if(!isPrint && (isComment || isString || (!isspace(c)))){
-        //     fprintf(fout, "%c", c);
-        //     //fflush(fout); //for testing
-        // }
-        //fprintf(fout, "%c", c);
-        //fprintf(fout, "%c%s", c, IDENTIFIERS[7]);
     }
     
     return 0;
