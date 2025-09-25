@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <ctype.h>
+#include <string.h>
 #include "lexer.h"
 #define MAX_TOK_LEN 256
 
@@ -8,7 +9,7 @@
 const char* const LABELS[8] = {" (comment)", " (string)", " (keyword)", " (character literal)",
                                " (numeric literal)", " (operator)", " (identifier)", " (UNK)"};
 
-int main()
+int main(int argc, char*argv[])
 {
     FILE *fp;
     int c;
@@ -20,7 +21,7 @@ int main()
     char token[MAX_TOK_LEN + 1];
 
     //open file
-    fp = fopen("files/date.cci","r");
+    fp = fopen(argv[1],"r");
     if(!fp)
     {
         fprintf(stderr, "Error opening file\n");
@@ -28,7 +29,8 @@ int main()
     }
 
     //open output file
-    FILE* fout = fopen("out.lexer", "w"); //output file
+    char* outputFile = strcat(argv[1], ".lexer");
+    FILE* fout = fopen(outputFile, "w"); //output file
 
     while((c = fgetc(fp)) != EOF)
     {
@@ -103,8 +105,10 @@ int main()
         }
         else if(isCharLit)
         {
-            if((printChar = endCharLit(c)))
+            if((printChar = endCharLit(fp)))
             {
+                fprintf(fout, "%c", c); //print last character before '\''
+                c = fgetc(fp); 
                 isCharLit = 0;
             }
         }

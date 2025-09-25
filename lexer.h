@@ -11,7 +11,7 @@ int startComment(FILE* inputFile, char c);
 int endComment(FILE* inputFile, char c);
 int endNum(FILE* inputFile);
 int endString(FILE* inputFile);
-int endCharLit(char c);
+int endCharLit(FILE* inputFile);
 int isKeyword(const char* token);
 int endToken(FILE* inputFile);
 int startOperator(FILE* inputFile, char c);

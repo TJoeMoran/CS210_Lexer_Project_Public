@@ -54,26 +54,53 @@ int endNum(FILE* inputFile)
 {
     static int isDec = 0;
     char next = peek(inputFile);
-    if(isdigit(next) || next == '#' || ((next == '.') && (!isDec))) //num literal continues
+    if(isdigit(next) || next == '#') //num literal continues
     {
-        if(next == '.')
-        {
-            isDec = 1;
-        }
         return 0;
     }
-    else  //num literal end
+    else
     {
-        isDec = 0; //reset decimal flag
-        return 1;
+        if(next == '.' && !isDec)
+        {
+            int c = fgetc(inputFile);
+            int cNext;
+            //get 2nd next character
+            if(c != EOF)
+            {
+                cNext = peek(inputFile);
+                ungetc(c, inputFile);
+            }
+            else
+            {
+                perror("Error reading character\n");
+            }
+            //check for double dot
+            if(cNext == '.')
+            {
+                isDec = 0; 
+                return 1;
+            }
+            else
+            {
+                isDec = 1;
+                return 0;
+            }
+        }
+        else
+        {
+            isDec = 0; 
+            return 1;
+        }
     }
 }
 
 int endString(FILE* inputFile)
 {
     char next = peek(inputFile);
-    if(next == '\"') 
+    if(next == '\"')
+    {
         return 1;
+    }
     return 0;
 }
 
@@ -96,10 +123,13 @@ int endToken(FILE* inputFile)
     return 0;
 }
 
-int endCharLit(char c)
+int endCharLit(FILE* inputFile)
 {
-    if(c == '\'') 
+    char next = peek(inputFile);
+    if(next == '\'')
+    {
         return 1;
+    }
     return 0;
 }
 
